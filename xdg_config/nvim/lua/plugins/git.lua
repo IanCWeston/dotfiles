@@ -29,4 +29,15 @@ return {
     cmd = "CodeDiff",
     keys = { { "<leader>gd", "<cmd>CodeDiff main HEAD<cr>", desc = "Diff" } },
   },
+  {
+    "emrearmagan/atlas.nvim",
+    dependencies = {
+      "nvim-mini/mini.icons",
+      "esmuellert/codediff.nvim",
+      "folke/snacks.nvim",
+    },
+    -- See Configuration below
+    ---@type AtlasConfig
+    opts = {},
+  },
 }
