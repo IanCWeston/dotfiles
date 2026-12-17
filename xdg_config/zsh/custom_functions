@@ -16,6 +16,54 @@ function argshelp() {
   $1 --help | grep -w -- "-[$ARGS]"
 }
 
+# Clone a GitHub or GitLab repository into ~/sre and open it with sesh.
+function sesh-clone() {
+  local provider repo clone_name clone_path
+
+  read -r 'provider?Clone from GitHub (gh) or GitLab (glab): '
+  provider="${provider:l}"
+  case "$provider" in
+    github) provider=gh ;;
+    gitlab) provider=glab ;;
+    gh|glab) ;;
+    *)
+      print -u2 "Choose gh or glab."
+      return 2
+      ;;
+  esac
+
+  if ! command -v "$provider" >/dev/null 2>&1; then
+    print -u2 "Required CLI not found: $provider"
+    return 127
+  fi
+
+  read -r 'repo?Repository to clone (owner/name): '
+  [[ -n "$repo" ]] || return 0
+
+  clone_name="${repo:t:r}"
+  clone_path="$HOME/sre/$clone_name"
+  if [[ -e "$clone_path" || -L "$clone_path" ]]; then
+    print -u2 "Clone destination already exists: $clone_path"
+    return 1
+  fi
+
+  mkdir -p "$HOME/sre" || return
+  "$provider" repo clone "$repo" "$clone_path" || return
+  sesh connect "$clone_path"
+}
+
+# Open or create the current Sesh session's Duo window.
+function sesh-agent() {
+  local windows
+  windows="$(sesh window list)" || return
+
+  if print -r -- "$windows" | command grep -Fxq agent; then
+    sesh window connect agent
+  else
+    sesh window connect agent --command "tmux set-option -w automatic-rename off && tmux rename-window agent && exec duo"
+  fi
+}
+
 # Recommended Yazi wrapper (https://yazi-rs.github.io/docs/quick-start#shell-wrapper)
 function y() {
         local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
