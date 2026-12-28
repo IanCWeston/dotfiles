@@ -1,0 +1,13 @@
+no_update_check = true
+# Comment types are instructions to the agent. The first is the default; Tab cycles.
+comment_types = [
+  { id = "issue", color = "red", definition = "must fix: change the code and verify the fix" },
+  { id = "suggestion", color = "yellow", definition = "apply if you agree, otherwise explain why not" },
+  { id = "question", color = "light_blue", definition = "answer only, do not change code for this comment" },
+  { id = "nit", color = "gray", definition = "small optional cleanup, apply only if trivial and local" },
+  { id = "keep", color = "green", definition = "this is right, do not change it while addressing other comments" },
+]
+
+[export]
+intro = "Address my review comments according to their types. Keep changes limited to what they ask, then report what you did for each number."
+legend = true

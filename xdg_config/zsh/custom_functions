@@ -16,18 +16,27 @@ function argshelp() {
   $1 --help | grep -w -- "-[$ARGS]"
 }
 
-# Clone a GitHub or GitLab repository into ~/sre and open it with sesh.
-function sesh-clone() {
-  local provider repo clone_name clone_path
+# Reduce a clone URL or shorthand to its lowercase owner/name path.
+function _sesh-repo-path() {
+  local repo="${1%/}"
+  repo="${repo%.git}"
+  case "$repo" in
+    *://*) repo="${repo#*://}"; repo="${repo#*/}" ;;
+    *@*:*) repo="${repo#*:}" ;;
+  esac
+  print -r -- "${repo:l}"
+}
 
-  read -r 'provider?Clone from GitHub (gh) or GitLab (glab): '
-  provider="${provider:l}"
+# Clone into ~/sre and open it with sesh. Takes glab (default) or gh.
+# An existing clone of the same repository is opened instead.
+function sesh-clone() {
+  local provider="${1:-glab}" label repo name clone_path origin origin_is_github
+
   case "$provider" in
-    github) provider=gh ;;
-    gitlab) provider=glab ;;
-    gh|glab) ;;
+    glab) label="GitLab" ;;
+    gh) label="GitHub" ;;
     *)
-      print -u2 "Choose gh or glab."
+      print -u2 "Usage: sesh-clone [glab|gh]"
       return 2
       ;;
   esac
@@ -37,22 +46,45 @@ function sesh-clone() {
     return 127
   fi
 
-  read -r 'repo?Repository to clone (owner/name): '
+  read -r "repo?$label repository to clone (owner/name): " || return 0
   [[ -n "$repo" ]] || return 0
 
-  clone_name="${repo:t:r}"
-  clone_path="$HOME/sre/$clone_name"
-  if [[ -e "$clone_path" || -L "$clone_path" ]]; then
-    print -u2 "Clone destination already exists: $clone_path"
-    return 1
-  fi
+  name="${${repo%/}:t}"
+  name="${${name##*:}%.git}"
+
+  while true; do
+    clone_path="$HOME/sre/$name"
+    [[ -e "$clone_path" || -L "$clone_path" ]] || break
+
+    origin=""
+    if [[ -e "$clone_path/.git" ]]; then
+      origin="$(git -C "$clone_path" remote get-url origin 2>/dev/null)"
+    fi
+    origin_is_github=glab
+    [[ "$origin" == *github.com[:/]* ]] && origin_is_github=gh
+
+    if [[ -n "$origin" && "$origin_is_github" == "$provider" &&
+          "$(_sesh-repo-path "$origin")" == "$(_sesh-repo-path "$repo")" ]]; then
+      print "Already cloned, opening $clone_path"
+      sesh connect "$clone_path"
+      return
+    fi
+
+    print -u2 "$clone_path already exists (origin: ${origin:-none})."
+    read -r 'name?Other directory name (empty to cancel): ' || return 0
+    [[ -n "$name" ]] || return 0
+    if [[ "$name" == */* || "$name" == . || "$name" == .. ]]; then
+      print -u2 "Enter a single directory name."
+      return 2
+    fi
+  done
 
   mkdir -p "$HOME/sre" || return
   "$provider" repo clone "$repo" "$clone_path" || return
   sesh connect "$clone_path"
 }
 
-# Open or create the current Sesh session's Duo window.
+# Open or create the current Sesh session's pi window.
 function sesh-agent() {
   local windows
   windows="$(sesh window list)" || return
@@ -60,7 +92,7 @@ function sesh-agent() {
   if print -r -- "$windows" | command grep -Fxq agent; then
     sesh window connect agent
   else
-    sesh window connect agent --command "tmux set-option -w automatic-rename off && tmux rename-window agent && exec duo"
+    sesh window connect agent --command "tmux set-option -w automatic-rename off && tmux rename-window agent && exec pi"
   fi
 }
 

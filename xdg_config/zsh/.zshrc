@@ -9,6 +9,11 @@ fi
 # Antidote — plugin manager
 # ---------------------------------------------------------------------------
 is_work() { [[ -v PC_TYPE && $PC_TYPE == "work" ]] }
+# Oh My Zsh plugins expect ZSH_CACHE_DIR, which only the full framework sets.
+# Without it the kubectl plugin writes completions to /completions and fails.
+export ZSH_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/ohmyzsh"
+[[ -d "$ZSH_CACHE_DIR/completions" ]] || mkdir -p "$ZSH_CACHE_DIR/completions"
+fpath+=("$ZSH_CACHE_DIR/completions")
 source ${HOME}/.antidote/antidote.zsh
 antidote load ${ZDOTDIR}/.zsh_plugins.txt
 
@@ -61,27 +66,7 @@ export FZF_DEFAULT_OPTS="--height 50% --layout=reverse --border --preview 'bat -
 export FZF_DEFAULT_COMMAND='fd --type f --hidden --ignore-file $HOME/.config/fd/ignore'
 export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
 
-# ---------------------------------------------------------------------------
-# Aliases
-# ---------------------------------------------------------------------------
-alias l='eza'
-alias ll='eza -la'
-alias tree='eza --icons --tree'
-alias lg='lazygit'
-alias gl='glab'
-alias cls='clear'
-
-alias v='nvim'
-alias t='tmux'
-alias tp='tmuxp'
-alias f='fzf | xargs nvim'
-
-# Kubernetes
-alias kcx='kubectx'
-alias kns='kubens'
-
-# Docker
-alias d='sudo docker'
+# Aliases live in the mise config ([shell_alias]) so zsh and bash share them.
 
 # ---------------------------------------------------------------------------
 # Custom functions
