@@ -11,5 +11,4 @@ return {
 
   -- More Muted Colorschemes
   { "rebelot/kanagawa.nvim", lazy = true },
-  { "everviolet/nvim",       name = "evergarden", lazy = true },
 }
