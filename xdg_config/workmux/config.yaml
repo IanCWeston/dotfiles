@@ -1,0 +1,20 @@
+agent: pi
+agents:
+  pi:
+    type: pi
+    command: pi
+    args:
+      - --provider
+      - duo-ws
+      - --model
+      - claude_haiku_5_5
+base_branch: auto
+worktree_dir: ~/.workmux/{project}
+merge_strategy: rebase
+auto_name:
+  command: 'pi --no-session --no-tools --provider duo-ws --model claude_haiku_5_5 -p'
+panes:
+  - command: <agent>
+    focus: true
+  - split: horizontal
+    percentage: 30
