@@ -14,7 +14,6 @@ return {
         { "<leader>a", group = "ai" },
         { "<leader>g", group = "git" },
         { "<leader>l", group = "lsp" },
-        { "<leader>d", group = "debug" },
         { "<leader>s", group = "search" },
         { "<leader>u", group = "ui" },
         { "[",         group = "prev" },
