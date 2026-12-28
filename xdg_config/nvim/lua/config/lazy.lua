@@ -16,6 +16,23 @@ end
 
 vim.opt.rtp:prepend(lazypath)
 
+-- Work machines without GitHub access: plugins unpacked from archives live in
+-- <data>/offline-plugins/<name>. lazy treats any plugin found there as local
+-- (no git operations); every other plugin falls back to its normal git checkout.
+-- Inactive unless PC_TYPE=work AND that directory exists.
+local offline_plugins = vim.fn.stdpath("data") .. "/offline-plugins"
+local has_offline = vim.fn.isdirectory(offline_plugins) == 1
+local dev, lockfile = nil, nil
+if vim.env.PC_TYPE == "work" and has_offline then
+  dev = { path = offline_plugins, patterns = { "" }, fallback = true }
+end
+if has_offline then
+  -- lazy drops local plugins whenever it rewrites the lockfile, so keep its writes
+  -- in a machine-local copy and leave the pinned dotfiles lazy-lock.json untouched.
+  -- Gated on the directory alone so a session without PC_TYPE can't shrink it either.
+  lockfile = vim.fn.stdpath("state") .. "/lazy-lock.offline.json"
+end
+
 -- Setup lazy.nvim
 require("lazy").setup({
   spec = {
@@ -30,4 +47,6 @@ require("lazy").setup({
   change_detection = {
     notify = false,
   },
+  dev = dev,
+  lockfile = lockfile, -- nil keeps lazy's default (<config>/lazy-lock.json)
 })

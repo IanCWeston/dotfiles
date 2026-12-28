@@ -39,3 +39,11 @@ Offline mode sets `MISE_OFFLINE=1` and skips package, repository, and tool
 installation phases. It still applies available local dotfiles and profile
 settings; it does not install mise, update apt metadata, clone repositories, or
 download tools.
+
+Work-specific integrations can be configured in
+`~/.config/dotfiles.local.env`, which `.zshenv` sources when present. Keep that
+file local (for example, mode `600`): set `GITLAB_INSTANCE_URL` and
+`GITLAB_DUO_NAMESPACE` there, and optionally `ATLAS_REPO_PATHS` as a JSON
+object mapping GitLab project paths to local clone paths. Atlas can also read
+`GITLAB_TOKEN` from the environment, but otherwise uses the local `glab`
+login; do not put tokens in this file or the repository.
